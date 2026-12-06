@@ -1,4 +1,4 @@
-# Cobalto · diagnóstico do CardDemo
+# Cobalto
 
 > **Cobalto** é um pipeline de diagnóstico de sistemas COBOL para migração. Ele lê o fonte exportado
 > do mainframe e entrega um diagnóstico em que **cada afirmação aponta para arquivo e linha** e foi
