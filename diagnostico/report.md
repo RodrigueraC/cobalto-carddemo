@@ -5,7 +5,7 @@
 | Fonte analisado | 325 arquivos |
 | Impressão digital do fonte | `087659d8c201a2db` (SHA-256 de caminhos e conteúdos) |
 | Gerado em | 2026-12-06T22:56:00+00:00 |
-| Ferramenta | pipeline_cobol 0.1.0 |
+| Ferramenta | Cobalto 0.1.0 |
 
 Todos os números deste relatório saem da análise estática do fonte e trazem arquivo e linha nos anexos. A única parte feita com IA é a documentação das regras de negócio (seção 7), e cada regra passou por verificação automática contra o fonte.
 
@@ -16,10 +16,10 @@ O sistema tem **44 programas COBOL** (22.904 linhas de código, mais 9.573 em 65
 **Achados principais**
 
 - 3 programas em risco crítico (COACTUPC, COTRTLIC, COTRTUPC); concentram a revisão humana.
-- 4 arquivos/tabelas gravados por mais de um programa (AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS, AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS, AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS, ...): os escritores migram juntos ou com operação paralela.
+- 4 arquivos/tabelas gravados por mais de um programa (AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS, AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS, AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS, ...).
 - Programa referenciado sem fonte: COCRDSEC.
 - Opções de compilação ausentes nos fontes: o resultado da aritmética decimal depende delas.
-- Dicionário de dados: 90 layouts; 89 de 89 conferências com IDCAMS/DBD sem divergência (2 com efeito de truncamento a reproduzir).
+- Dicionário de dados: 90 layouts; 89 de 89 conferências com IDCAMS/DBD sem divergência (2 com efeito de truncamento).
 - Catálogo VSAM (LISTCAT de 09/01/22): 697 registros em 10 clusters; chaves e tamanhos batem com o IDCAMS.
 - CBPAUP0C R11: Exclusão do resumo sem autorizações aprovadas restantes (verificado no fonte).
 - CBTRN03C R12: Fechamento no fim do arquivo: soma extra do último valor, total de página e total geral (verificado no fonte).
@@ -37,13 +37,10 @@ O sistema tem **44 programas COBOL** (22.904 linhas de código, mais 9.573 em 65
 |---|---|---|---|
 | 3 | 9 | 19 | 15 |
 
-**Pendências que bloqueiam a Fase 2**
+**Lacunas de informação no fonte**
 
 - **Opções de compilação**: nenhuma CBL/PROCESS nos fontes; 21 programas têm aritmética decimal ou binária que depende de TRUNC/ARITH/NUMPROC. Coletar das listagens de compilação.
 - **Fonte ausente: COCRDSEC**: programa sem fonte (1 referência(s))
-- **Acesso à LPAR de teste**: necessário para capturar as referências (oráculo) da Fase 2. É o item mais burocrático: começar já.
-
-**Piloto sugerido:** `CBACT02C`, `CBACT03C`, `CBCUS01C`, `COBTUPDT`, `PAUDBLOD`, `CBEXPORT`, `CBIMPORT`, `CBTRN03C`, `DBUNLDGS`, `PAUDBUNL`, `CBACT04C`, `CBPAUP0C`, `CBTRN02C` (batch, sem dependências, regras já documentadas e verificadas).
 
 ## 2. Inventário
 
@@ -81,7 +78,7 @@ Extensão que não corresponde ao conteúdo: `app/maclib/COCDATFT.mac`.
 
 ## 3. O que não é COBOL
 
-**Assembler** (reescrita manual, orçada à parte):
+**Assembler**:
 
 | Programa | Arquivo | Chamado por |
 |---|---|---|
@@ -107,7 +104,7 @@ Extensão que não corresponde ao conteúdo: `app/maclib/COCDATFT.mac`.
 
 - `COCRDSEC`: programa sem fonte, citado em `app/csd/CARDDEMO.CSD:388`
 
-Jobs/PROCs de compilação e implantação (fora do escopo da conversão): `BLDBAT`, `BLDCIDB2`, `BUILDBAT`, `BUILDBMS`, `BUILDONL`, `CBLDBMS`, `CICCMP`, `CIDBCMP`, `CNJBATMP`, `COMPILEC`, `IMSMQCMP`.
+Jobs/PROCs de compilação e implantação: `BLDBAT`, `BLDCIDB2`, `BUILDBAT`, `BUILDBMS`, `BUILDONL`, `CBLDBMS`, `CICCMP`, `CIDBCMP`, `CNJBATMP`, `COMPILEC`, `IMSMQCMP`.
 
 **Opções de compilação**
 
@@ -118,7 +115,7 @@ Jobs/PROCs de compilação e implantação (fora do escopo da conversão): `BLDB
 
 **Núcleos de dados** (arquivos usados por muitos programas): `AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS`, `AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS`, `AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS`.
 
-**Dados com mais de um programa gravando** (os escritores precisam migrar juntos ou em operação paralela):
+**Dados com mais de um programa gravando**:
 
 | Arquivo ou tabela | Gravado por |
 |---|---|
@@ -129,7 +126,7 @@ Jobs/PROCs de compilação e implantação (fora do escopo da conversão): `BLDB
 
 **Dados compartilhados entre batch e online:** `AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS`, `AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS`, `AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS`, `AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS`, `AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS`, `CARDDEMO.TRANSACTION_TYPE`.
 
-**Ilhas** (grupos de programas que compartilham dados entre si e mais nada; candidatos a lotes de migração):
+**Ilhas** (grupos de programas que compartilham dados entre si e mais nada):
 
 | # | Programas | Arquivos |
 |---|---|---|
@@ -168,56 +165,56 @@ DDs que o programa abre e o JCL não declara:
 
 ## 5. Mapa de risco
 
-Nota = soma de pontos de fatores encontrados no fonte, cada um com arquivo e linha em `risk.json`. Faixas fixas: crítico ≥ 30, alto ≥ 18, médio ≥ 9. A nota mede esforço de verificação e chance de divergência na conversão, não qualidade do código.
+Nota = soma de pontos de fatores encontrados no fonte, cada um com arquivo e linha em `risk.json`. Faixas fixas: crítico ≥ 30, alto ≥ 18, médio ≥ 9. A nota mede esforço de verificação e complexidade técnica, não qualidade do código.
 
-| Programa | Papel | Onda | Nota | Faixa | compl. | fluxo | num. | dados | runtime | integr. | impacto | lacunas | Principais fatores |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `COACTUPC` | online | 1 | 36 | crítico | 12 | 6 | 4 | 4 | 2 | 3 | 5 |  | complexidade ciclomática aproximada 661; 2834 linhas na PROCEDURE DIVISION; GO TO (66x) |
-| `COTRTLIC` | online | 0 | 34 | crítico | 12 | 6 | 2 | 3 | 2 | 5 | 4 |  | complexidade ciclomática aproximada 254; 1297 linhas na PROCEDURE DIVISION; GO TO (28x) |
-| `COTRTUPC` | online | 0 | 32 | crítico | 10 | 6 | 2 | 3 | 2 | 5 | 4 |  | complexidade ciclomática aproximada 250; 1081 linhas na PROCEDURE DIVISION; GO TO (23x) |
-| `COCRDUPC` | online | 0 | 25 | alto | 10 | 6 |  | 2 | 2 | 3 | 2 |  | complexidade ciclomática aproximada 208; 973 linhas na PROCEDURE DIVISION; GO TO (21x) |
-| `CBSTM03A` | batch | 1 | 24 | alto | 4 | 11 | 7 |  | 2 |  |  |  | ALTER (4x): o destino de GO TO muda em execução; 2 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; complexidade ciclomática aproximada 42 |
-| `COBIL00C` | online | 0 | 24 | alto | 6 |  | 4 | 2 | 2 | 3 | 7 |  | grava dado do núcleo (ACCTDATA.VSAM.KSDS); IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 40 |
-| `COCRDLIC` | online | 0 | 24 | alto | 12 | 4 | 2 | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 162; 951 linhas na PROCEDURE DIVISION; IF/EVALUATE aninhados em 4 níveis |
-| `COPAUA0C` | online | 0 | 24 | alto | 4 | 2 | 7 |  | 2 | 9 |  |  | 8 comandos EXEC DLI; 4 chamadas MQ; 1 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC |
-| `COTRN02C` | online | 1 | 21 | alto | 8 |  | 2 | 2 | 2 | 3 | 4 |  | complexidade ciclomática aproximada 82; IF/EVALUATE aninhados em 4 níveis; 552 linhas na PROCEDURE DIVISION |
-| `COPAUS0C` | online | 0 | 20 | alto | 8 |  | 2 | 2 | 2 | 6 |  |  | complexidade ciclomática aproximada 80; 6 comandos EXEC DLI; IF/EVALUATE aninhados em 4 níveis |
-| `COBDATFT` | subprogram | 0 | 18 | alto |  |  |  |  | 18 |  |  |  | programa Assembler: reescrita manual, precificada à parte |
-| `MVSWAIT` | subprogram | 0 | 18 | alto |  |  |  |  | 18 |  |  |  | programa Assembler: reescrita manual, precificada à parte |
-| `CBACT04C` | batch | 0 | 17 | médio | 6 |  | 2 |  | 2 |  | 7 |  | grava dado do núcleo (ACCTDATA.VSAM.KSDS); IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 50 |
-| `CBPAUP0C` | batch | 0 | 17 | médio | 2 | 2 | 7 |  | 2 | 4 |  |  | 5 comandos EXEC DLI; 5 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; complexidade ciclomática aproximada 31 |
-| `CBTRN02C` | batch | 0 | 17 | médio | 4 |  | 2 |  | 2 |  | 9 |  | grava dado do núcleo (ACCTDATA.VSAM.KSDS); complexidade ciclomática aproximada 56; 479 linhas na PROCEDURE DIVISION |
-| `COACTVWC` | online | 0 | 17 | médio | 6 | 4 |  | 2 | 2 | 3 |  |  | complexidade ciclomática aproximada 78; 583 linhas na PROCEDURE DIVISION; 5 REDEFINES em layouts de registro (arquivo ou copybook) |
-| `COCRDSLC` | online | 0 | 17 | médio | 6 | 4 |  | 2 | 2 | 3 |  |  | complexidade ciclomática aproximada 91; 538 linhas na PROCEDURE DIVISION; 5 REDEFINES em layouts de registro (arquivo ou copybook) |
-| `CODATE01` | online | 0 | 14 | médio | 2 |  | 5 |  | 2 | 5 |  |  | 9 chamadas MQ; 2 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 321 linhas na PROCEDURE DIVISION |
-| `COPAUS1C` | online | 1 | 14 | médio | 4 |  |  | 2 | 2 | 6 |  |  | 7 comandos EXEC DLI; complexidade ciclomática aproximada 37; 358 linhas na PROCEDURE DIVISION |
-| `COTRN00C` | online | 0 | 14 | médio | 8 |  |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 106; IF/EVALUATE aninhados em 4 níveis; 480 linhas na PROCEDURE DIVISION |
-| `COUSR00C` | online | 0 | 14 | médio | 8 |  |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 107; IF/EVALUATE aninhados em 4 níveis; 475 linhas na PROCEDURE DIVISION |
-| `COUSR02C` | online | 0 | 13 | médio | 4 |  |  | 2 | 2 | 3 | 2 |  | IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 38; 2 REDEFINES em layouts de registro (arquivo ou copybook) |
-| `COACCT01` | online | 0 | 12 | médio | 2 |  | 5 |  |  | 5 |  |  | 9 chamadas MQ; 2 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 364 linhas na PROCEDURE DIVISION |
-| `DBUNLDGS` | batch | 0 | 12 | médio |  | 1 | 5 |  | 2 | 4 |  |  | acesso IMS DL/I (CALL CBLTDLI); 14 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 12 campos COMP-3 com 4 instruções aritméticas (arredondamento e sinal) |
-| `PAUDBUNL` | batch | 0 | 12 | médio |  | 1 | 5 |  | 2 | 4 |  |  | acesso IMS DL/I (CALL CBLTDLI); 8 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 12 campos COMP-3 com 4 instruções aritméticas (arredondamento e sinal) |
-| `CBEXPORT` | batch | 0 | 11 | médio | 2 |  | 5 | 2 | 2 |  |  |  | 4 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 302 linhas na PROCEDURE DIVISION; 6 REDEFINES em layouts de registro (arquivo ou copybook) |
-| `CBIMPORT` | batch | 0 | 11 | médio |  |  | 5 | 2 | 2 |  |  | 2 | 4 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 6 REDEFINES em layouts de registro (arquivo ou copybook); DD aberto e ausente no JCL (CARDOUT) |
-| `CBTRN03C` | batch | 0 | 11 | médio | 6 | 1 | 4 |  |  |  |  |  | IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 49; 435 linhas na PROCEDURE DIVISION |
-| `CORPT00C` | online | 1 | 11 | médio | 4 | 1 |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 57; 384 linhas na PROCEDURE DIVISION; 2 REDEFINES em layouts de registro (arquivo ou copybook) |
-| `COUSR03C` | online | 0 | 11 | médio | 2 |  |  | 2 | 2 | 3 | 2 |  | IF/EVALUATE aninhados em 4 níveis; 2 REDEFINES em layouts de registro (arquivo ou copybook); grava arquivo que outros programas também gravam (USRSEC.VSAM.KSDS) |
-| `COTRN01C` | online | 0 | 9 | médio | 2 |  |  | 2 | 2 | 3 |  |  | IF/EVALUATE aninhados em 4 níveis; 2 REDEFINES em layouts de registro (arquivo ou copybook); 5 comandos EXEC CICS |
-| `CBACT01C` | batch | 1 | 8 | baixo |  |  | 2 | 2 |  | 4 |  |  | chama Assembler (COBDATFT): reescrita manual; 4 REDEFINES em layouts de registro (arquivo ou copybook); 2 campos COMP-3 com 3 instruções aritméticas (arredondamento e sinal) |
-| `COMEN01C` | online | 0 | 8 | baixo | 2 |  |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 31; 3 REDEFINES em layouts de registro (arquivo ou copybook); 7 comandos EXEC CICS |
-| `COPAUS2C` | online | 0 | 8 | baixo |  |  | 2 |  | 2 | 4 |  |  | 3 comandos EXEC CICS; 4 comandos EXEC SQL; 5 campos COMP-3 com 1 instruções aritméticas (arredondamento e sinal) |
-| `COUSR01C` | online | 0 | 8 | baixo |  |  |  | 2 | 2 | 2 | 2 |  | 2 REDEFINES em layouts de registro (arquivo ou copybook); grava arquivo que outros programas também gravam (USRSEC.VSAM.KSDS); 5 comandos EXEC CICS |
-| `PAUDBLOD` | batch | 0 | 7 | baixo |  | 1 |  |  | 2 | 4 |  |  | acesso IMS DL/I (CALL CBLTDLI); 2 leituras de data/hora/aleatório: precisa de regra de normalização no comparador; PERFORM ... THRU (7x): a faixa de parágrafos executados depende da ordem no fonte |
-| `COADM01C` | online | 0 | 6 | baixo |  |  |  | 2 | 2 | 2 |  |  | 3 REDEFINES em layouts de registro (arquivo ou copybook); 7 comandos EXEC CICS; 1 leituras de data/hora/aleatório: precisa de regra de normalização no comparador |
-| `COBTUPDT` | batch | 0 | 6 | baixo |  |  |  |  |  | 2 | 4 |  | grava dado compartilhado entre batch e online (CARDDEMO.TRANSACTION_TYPE); grava arquivo que outros programas também gravam (CARDDEMO.TRANSACTION_TYPE); 5 comandos EXEC SQL |
-| `COSGN00C` | online | 0 | 6 | baixo |  |  |  | 2 | 2 | 2 |  |  | 2 REDEFINES em layouts de registro (arquivo ou copybook); 10 comandos EXEC CICS; 1 leituras de data/hora/aleatório: precisa de regra de normalização no comparador |
-| `CSUTLDTC` | subprogram | 0 | 5 | baixo |  | 1 |  | 3 |  |  | 1 |  | 2 OCCURS DEPENDING ON (tamanho variável); PERFORM ... THRU (1x): a faixa de parágrafos executados depende da ordem no fonte; usado por 3 pontos (chamadores, transações, jobs) |
-| `CBTRN01C` | unknown | 0 | 4 | baixo | 4 |  |  |  |  |  |  |  | complexidade ciclomática aproximada 38; 310 linhas na PROCEDURE DIVISION |
-| `COBSWAIT` | batch | 1 | 4 | baixo |  |  |  |  |  | 4 |  |  | chama Assembler (MVSWAIT): reescrita manual |
-| `CBSTM03B` | subprogram | 0 | 3 | baixo |  | 3 |  |  |  |  |  |  | GO TO (13x); PERFORM ... THRU (4x): a faixa de parágrafos executados depende da ordem no fonte |
-| `CBACT02C` | batch | 0 | 0 | baixo |  |  |  |  |  |  |  |  |  |
-| `CBACT03C` | batch | 0 | 0 | baixo |  |  |  |  |  |  |  |  |  |
-| `CBCUS01C` | batch | 0 | 0 | baixo |  |  |  |  |  |  |  |  |  |
+| Programa | Papel | Nota | Faixa | compl. | fluxo | num. | dados | runtime | integr. | impacto | lacunas | Principais fatores |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `COACTUPC` | online | 36 | crítico | 12 | 6 | 4 | 4 | 2 | 3 | 5 |  | complexidade ciclomática aproximada 661; 2834 linhas na PROCEDURE DIVISION; GO TO (66x) |
+| `COTRTLIC` | online | 34 | crítico | 12 | 6 | 2 | 3 | 2 | 5 | 4 |  | complexidade ciclomática aproximada 254; 1297 linhas na PROCEDURE DIVISION; GO TO (28x) |
+| `COTRTUPC` | online | 32 | crítico | 10 | 6 | 2 | 3 | 2 | 5 | 4 |  | complexidade ciclomática aproximada 250; 1081 linhas na PROCEDURE DIVISION; GO TO (23x) |
+| `COCRDUPC` | online | 25 | alto | 10 | 6 |  | 2 | 2 | 3 | 2 |  | complexidade ciclomática aproximada 208; 973 linhas na PROCEDURE DIVISION; GO TO (21x) |
+| `CBSTM03A` | batch | 24 | alto | 4 | 11 | 7 |  | 2 |  |  |  | ALTER (4x): o destino de GO TO muda em execução; 2 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; complexidade ciclomática aproximada 42 |
+| `COBIL00C` | online | 24 | alto | 6 |  | 4 | 2 | 2 | 3 | 7 |  | grava dado do núcleo (ACCTDATA.VSAM.KSDS); IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 40 |
+| `COCRDLIC` | online | 24 | alto | 12 | 4 | 2 | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 162; 951 linhas na PROCEDURE DIVISION; IF/EVALUATE aninhados em 4 níveis |
+| `COPAUA0C` | online | 24 | alto | 4 | 2 | 7 |  | 2 | 9 |  |  | 8 comandos EXEC DLI; 4 chamadas MQ; 1 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC |
+| `COTRN02C` | online | 21 | alto | 8 |  | 2 | 2 | 2 | 3 | 4 |  | complexidade ciclomática aproximada 82; IF/EVALUATE aninhados em 4 níveis; 552 linhas na PROCEDURE DIVISION |
+| `COPAUS0C` | online | 20 | alto | 8 |  | 2 | 2 | 2 | 6 |  |  | complexidade ciclomática aproximada 80; 6 comandos EXEC DLI; IF/EVALUATE aninhados em 4 níveis |
+| `COBDATFT` | subprogram | 18 | alto |  |  |  |  | 18 |  |  |  | programa Assembler |
+| `MVSWAIT` | subprogram | 18 | alto |  |  |  |  | 18 |  |  |  | programa Assembler |
+| `CBACT04C` | batch | 17 | médio | 6 |  | 2 |  | 2 |  | 7 |  | grava dado do núcleo (ACCTDATA.VSAM.KSDS); IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 50 |
+| `CBPAUP0C` | batch | 17 | médio | 2 | 2 | 7 |  | 2 | 4 |  |  | 5 comandos EXEC DLI; 5 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; complexidade ciclomática aproximada 31 |
+| `CBTRN02C` | batch | 17 | médio | 4 |  | 2 |  | 2 |  | 9 |  | grava dado do núcleo (ACCTDATA.VSAM.KSDS); complexidade ciclomática aproximada 56; 479 linhas na PROCEDURE DIVISION |
+| `COACTVWC` | online | 17 | médio | 6 | 4 |  | 2 | 2 | 3 |  |  | complexidade ciclomática aproximada 78; 583 linhas na PROCEDURE DIVISION; 5 REDEFINES em layouts de registro (arquivo ou copybook) |
+| `COCRDSLC` | online | 17 | médio | 6 | 4 |  | 2 | 2 | 3 |  |  | complexidade ciclomática aproximada 91; 538 linhas na PROCEDURE DIVISION; 5 REDEFINES em layouts de registro (arquivo ou copybook) |
+| `CODATE01` | online | 14 | médio | 2 |  | 5 |  | 2 | 5 |  |  | 9 chamadas MQ; 2 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 321 linhas na PROCEDURE DIVISION |
+| `COPAUS1C` | online | 14 | médio | 4 |  |  | 2 | 2 | 6 |  |  | 7 comandos EXEC DLI; complexidade ciclomática aproximada 37; 358 linhas na PROCEDURE DIVISION |
+| `COTRN00C` | online | 14 | médio | 8 |  |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 106; IF/EVALUATE aninhados em 4 níveis; 480 linhas na PROCEDURE DIVISION |
+| `COUSR00C` | online | 14 | médio | 8 |  |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 107; IF/EVALUATE aninhados em 4 níveis; 475 linhas na PROCEDURE DIVISION |
+| `COUSR02C` | online | 13 | médio | 4 |  |  | 2 | 2 | 3 | 2 |  | IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 38; 2 REDEFINES em layouts de registro (arquivo ou copybook) |
+| `COACCT01` | online | 12 | médio | 2 |  | 5 |  |  | 5 |  |  | 9 chamadas MQ; 2 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 364 linhas na PROCEDURE DIVISION |
+| `DBUNLDGS` | batch | 12 | médio |  | 1 | 5 |  | 2 | 4 |  |  | acesso IMS DL/I (CALL CBLTDLI); 14 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 12 campos COMP-3 com 4 instruções aritméticas (arredondamento e sinal) |
+| `PAUDBUNL` | batch | 12 | médio |  | 1 | 5 |  | 2 | 4 |  |  | acesso IMS DL/I (CALL CBLTDLI); 8 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 12 campos COMP-3 com 4 instruções aritméticas (arredondamento e sinal) |
+| `CBEXPORT` | batch | 11 | médio | 2 |  | 5 | 2 | 2 |  |  |  | 4 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 302 linhas na PROCEDURE DIVISION; 6 REDEFINES em layouts de registro (arquivo ou copybook) |
+| `CBIMPORT` | batch | 11 | médio |  |  | 5 | 2 | 2 |  |  | 2 | 4 campos binários com dígitos fora de 4/9/18: resultado depende de TRUNC; 6 REDEFINES em layouts de registro (arquivo ou copybook); DD aberto e ausente no JCL (CARDOUT) |
+| `CBTRN03C` | batch | 11 | médio | 6 | 1 | 4 |  |  |  |  |  | IF/EVALUATE aninhados em 4 níveis; complexidade ciclomática aproximada 49; 435 linhas na PROCEDURE DIVISION |
+| `CORPT00C` | online | 11 | médio | 4 | 1 |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 57; 384 linhas na PROCEDURE DIVISION; 2 REDEFINES em layouts de registro (arquivo ou copybook) |
+| `COUSR03C` | online | 11 | médio | 2 |  |  | 2 | 2 | 3 | 2 |  | IF/EVALUATE aninhados em 4 níveis; 2 REDEFINES em layouts de registro (arquivo ou copybook); grava arquivo que outros programas também gravam (USRSEC.VSAM.KSDS) |
+| `COTRN01C` | online | 9 | médio | 2 |  |  | 2 | 2 | 3 |  |  | IF/EVALUATE aninhados em 4 níveis; 2 REDEFINES em layouts de registro (arquivo ou copybook); 5 comandos EXEC CICS |
+| `CBACT01C` | batch | 8 | baixo |  |  | 2 | 2 |  | 4 |  |  | chama Assembler (COBDATFT); 4 REDEFINES em layouts de registro (arquivo ou copybook); 2 campos COMP-3 com 3 instruções aritméticas (arredondamento e sinal) |
+| `COMEN01C` | online | 8 | baixo | 2 |  |  | 2 | 2 | 2 |  |  | complexidade ciclomática aproximada 31; 3 REDEFINES em layouts de registro (arquivo ou copybook); 7 comandos EXEC CICS |
+| `COPAUS2C` | online | 8 | baixo |  |  | 2 |  | 2 | 4 |  |  | 3 comandos EXEC CICS; 4 comandos EXEC SQL; 5 campos COMP-3 com 1 instruções aritméticas (arredondamento e sinal) |
+| `COUSR01C` | online | 8 | baixo |  |  |  | 2 | 2 | 2 | 2 |  | 2 REDEFINES em layouts de registro (arquivo ou copybook); grava arquivo que outros programas também gravam (USRSEC.VSAM.KSDS); 5 comandos EXEC CICS |
+| `PAUDBLOD` | batch | 7 | baixo |  | 1 |  |  | 2 | 4 |  |  | acesso IMS DL/I (CALL CBLTDLI); 2 leituras de data/hora/aleatório: precisa de regra de normalização no comparador; PERFORM ... THRU (7x): a faixa de parágrafos executados depende da ordem no fonte |
+| `COADM01C` | online | 6 | baixo |  |  |  | 2 | 2 | 2 |  |  | 3 REDEFINES em layouts de registro (arquivo ou copybook); 7 comandos EXEC CICS; 1 leituras de data/hora/aleatório: precisa de regra de normalização no comparador |
+| `COBTUPDT` | batch | 6 | baixo |  |  |  |  |  | 2 | 4 |  | grava dado compartilhado entre batch e online (CARDDEMO.TRANSACTION_TYPE); grava arquivo que outros programas também gravam (CARDDEMO.TRANSACTION_TYPE); 5 comandos EXEC SQL |
+| `COSGN00C` | online | 6 | baixo |  |  |  | 2 | 2 | 2 |  |  | 2 REDEFINES em layouts de registro (arquivo ou copybook); 10 comandos EXEC CICS; 1 leituras de data/hora/aleatório: precisa de regra de normalização no comparador |
+| `CSUTLDTC` | subprogram | 5 | baixo |  | 1 |  | 3 |  |  | 1 |  | 2 OCCURS DEPENDING ON (tamanho variável); PERFORM ... THRU (1x): a faixa de parágrafos executados depende da ordem no fonte; usado por 3 pontos (chamadores, transações, jobs) |
+| `CBTRN01C` | unknown | 4 | baixo | 4 |  |  |  |  |  |  |  | complexidade ciclomática aproximada 38; 310 linhas na PROCEDURE DIVISION |
+| `COBSWAIT` | batch | 4 | baixo |  |  |  |  |  | 4 |  |  | chama Assembler (MVSWAIT) |
+| `CBSTM03B` | subprogram | 3 | baixo |  | 3 |  |  |  |  |  |  | GO TO (13x); PERFORM ... THRU (4x): a faixa de parágrafos executados depende da ordem no fonte |
+| `CBACT02C` | batch | 0 | baixo |  |  |  |  |  |  |  |  |  |
+| `CBACT03C` | batch | 0 | baixo |  |  |  |  |  |  |  |  |  |
+| `CBCUS01C` | batch | 0 | baixo |  |  |  |  |  |  |  |  |  |
 
 **Fatores mais frequentes**
 
@@ -291,62 +288,60 @@ Nota = soma de pontos de fatores encontrados no fonte, cada um com arquivo e lin
 - [atencao] `CBIMPORT` (app/cbl/CBIMPORT.cbl:68): WRITE FROM WS-ERROR-RECORD (CBIMPORT, 130 bytes) com registro de 132 bytes: o registro gravado é completado com 2 espaços
 - [atencao] `CBTRN03C` (app/cbl/CBTRN03C.cbl:55): READ INTO WS-DATEPARM-RECORD (CBTRN03C, 21 bytes) com registro de 80 bytes: os últimos 59 bytes lidos são descartados
 
-**Frente de migração de dados.** Estimativa de volume de trabalho a partir dos fontes e do catálogo (697 registros VSAM na data da LISTCAT): 15 arquivos VSAM, 3 tabelas DB2 e 3 segmentos IMS. Dos 12 layouts de copybook ligados a arquivo, 1 têm COMP-3, 1 têm binário, 1 têm REDEFINES e 0 têm tamanho variável; esses pedem regra explícita na conversão EBCDIC → relacional e na reconciliação.
+**Volume de dados.** Levantamento a partir dos fontes e do catálogo (697 registros VSAM na data da LISTCAT): 15 arquivos VSAM, 3 tabelas DB2 e 3 segmentos IMS. Dos 12 layouts de copybook ligados a arquivo, 1 têm COMP-3, 1 têm binário, 1 têm REDEFINES e 0 têm tamanho variável; esses são os de formato mais complexo.
 
 ## 7. Regras de negócio
 
-Documentadas: **44 de 44** programas COBOL. A IA (claude-opus-5-5) lê o programa com os copybooks e devolve regras com citação literal do fonte; a verificação (sem IA) confere cada citação, campo e parágrafo, cruza entradas e saídas com os fatos e mede a cobertura.
+Documentadas: **44 de 44** programas COBOL. A IA lê o programa com os copybooks e devolve regras com citação literal do fonte; a verificação (sem IA) confere cada citação, campo e parágrafo, cruza entradas e saídas com os fatos e mede a cobertura.
 
 **Cobertura:** dos 871 parágrafos, 531 têm regra verificada, 261 são técnicos (classificados sem IA) e 79 têm justificativa verificada; **0 sem explicação**. Das 180 linhas do mapa de risco, 109 são citadas por regras e 71 justificadas; **0 sem explicação**. Justificativa verificada = citação literal conferida com o fonte e dentro do próprio trecho (rodada de complemento; ver o documento de cada programa).
 
-| Programa | Regras | Verificadas | Com ressalvas | Rejeitadas | Citações OK | Parágrafos com regra | Explicados (parág. / risco) | Custo (US$) | Origem | Documento |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `CBACT01C` | 14 | 14 | 0 | 0 | 48/48 | 93% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBACT01C/CBACT01C.md` |
-| `CBACT02C` | 9 | 9 | 0 | 0 | 26/26 | 100% | 100% / – | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBACT02C/CBACT02C.md` |
-| `CBACT03C` | 9 | 9 | 0 | 0 | 21/21 | 100% | 100% / – | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBACT03C/CBACT03C.md` |
-| `CBACT04C` | 13 | 13 | 0 | 0 | 32/32 | 100% | 100% / 100% | 0.41 | API (claude-opus-5-5) | `rules/CBACT04C/CBACT04C.md` |
-| `CBCUS01C` | 9 | 9 | 0 | 0 | 25/25 | 100% | 100% / – | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBCUS01C/CBCUS01C.md` |
-| `CBEXPORT` | 18 | 18 | 0 | 0 | 69/69 | 81% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBEXPORT/CBEXPORT.md` |
-| `CBIMPORT` | 12 | 12 | 0 | 0 | 30/30 | 93% | 100% / 100% | 0.37 | API (claude-opus-5-5) | `rules/CBIMPORT/CBIMPORT.md` |
-| `CBPAUP0C` | 16 | 16 | 0 | 0 | 29/29 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBPAUP0C/CBPAUP0C.md` |
-| `CBSTM03A` | 19 | 19 | 0 | 0 | 76/76 | 87% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBSTM03A/CBSTM03A.md` |
-| `CBSTM03B` | 7 | 7 | 0 | 0 | 30/30 | 100% | 100% / – | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBSTM03B/CBSTM03B.md` |
-| `CBTRN01C` | 11 | 11 | 0 | 0 | 31/31 | 75% | 100% / – | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBTRN01C/CBTRN01C.md` |
-| `CBTRN02C` | 19 | 19 | 0 | 0 | 33/33 | 100% | 100% / 100% | 0.44 | API (claude-opus-5-5) | `rules/CBTRN02C/CBTRN02C.md` |
-| `CBTRN03C` | 15 | 15 | 0 | 0 | 37/37 | 87% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CBTRN03C/CBTRN03C.md` |
-| `COACCT01` | 20 | 20 | 0 | 0 | 49/49 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COACCT01/COACCT01.md` |
-| `COACTUPC` | 41 | 41 | 0 | 0 | 209/209 | 80% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COACTUPC/COACTUPC.md` |
-| `COACTVWC` | 27 | 27 | 0 | 0 | 91/91 | 78% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COACTVWC/COACTVWC.md` |
-| `COADM01C` | 13 | 13 | 0 | 0 | 34/34 | 88% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COADM01C/COADM01C.md` |
-| `COBIL00C` | 20 | 20 | 0 | 0 | 54/54 | 94% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COBIL00C/COBIL00C.md` |
-| `COBSWAIT` | 4 | 4 | 0 | 0 | 7/7 | – | – / – | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COBSWAIT/COBSWAIT.md` |
-| `COBTUPDT` | 14 | 14 | 0 | 0 | 26/26 | 100% | 100% / – | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COBTUPDT/COBTUPDT.md` |
-| `COCRDLIC` | 37 | 37 | 0 | 0 | 105/105 | 62% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COCRDLIC/COCRDLIC.md` |
-| `COCRDSLC` | 29 | 29 | 0 | 0 | 67/67 | 78% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COCRDSLC/COCRDSLC.md` |
-| `COCRDUPC` | 33 | 33 | 0 | 0 | 133/133 | 87% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COCRDUPC/COCRDUPC.md` |
-| `CODATE01` | 15 | 15 | 0 | 0 | 44/44 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CODATE01/CODATE01.md` |
-| `COMEN01C` | 16 | 16 | 0 | 0 | 51/51 | 86% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COMEN01C/COMEN01C.md` |
-| `COPAUA0C` | 29 | 29 | 0 | 0 | 95/95 | 91% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COPAUA0C/COPAUA0C.md` |
-| `COPAUS0C` | 31 | 31 | 0 | 0 | 79/79 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COPAUS0C/COPAUS0C.md` |
-| `COPAUS1C` | 28 | 28 | 0 | 0 | 69/69 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COPAUS1C/COPAUS1C.md` |
-| `COPAUS2C` | 12 | 12 | 0 | 0 | 28/28 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COPAUS2C/COPAUS2C.md` |
-| `CORPT00C` | 19 | 19 | 0 | 0 | 55/55 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CORPT00C/CORPT00C.md` |
-| `COSGN00C` | 16 | 16 | 0 | 0 | 37/37 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COSGN00C/COSGN00C.md` |
-| `COTRN00C` | 21 | 21 | 0 | 0 | 55/55 | 94% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COTRN00C/COTRN00C.md` |
-| `COTRN01C` | 17 | 17 | 0 | 0 | 41/41 | 89% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COTRN01C/COTRN01C.md` |
-| `COTRN02C` | 27 | 27 | 0 | 0 | 64/64 | 89% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COTRN02C/COTRN02C.md` |
-| `COTRTLIC` | 33 | 33 | 0 | 0 | 108/108 | 67% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COTRTLIC/COTRTLIC.md` |
-| `COTRTUPC` | 30 | 30 | 0 | 0 | 89/89 | 72% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COTRTUPC/COTRTUPC.md` |
-| `COUSR00C` | 22 | 22 | 0 | 0 | 55/55 | 88% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COUSR00C/COUSR00C.md` |
-| `COUSR01C` | 15 | 15 | 0 | 0 | 46/46 | 89% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COUSR01C/COUSR01C.md` |
-| `COUSR02C` | 18 | 18 | 0 | 0 | 51/51 | 82% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COUSR02C/COUSR02C.md` |
-| `COUSR03C` | 17 | 17 | 0 | 0 | 35/35 | 91% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/COUSR03C/COUSR03C.md` |
-| `CSUTLDTC` | 11 | 11 | 0 | 0 | 23/23 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/CSUTLDTC/CSUTLDTC.md` |
-| `DBUNLDGS` | 13 | 13 | 0 | 0 | 20/20 | 88% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/DBUNLDGS/DBUNLDGS.md` |
-| `PAUDBLOD` | 11 | 11 | 0 | 0 | 22/22 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/PAUDBLOD/PAUDBLOD.md` |
-| `PAUDBUNL` | 14 | 14 | 0 | 0 | 39/39 | 100% | 100% / 100% | – | importada (claude-code subagente (assinatura), opus, esforço high) | `rules/PAUDBUNL/PAUDBUNL.md` |
-
-Respostas importadas foram obtidas fora da API com a mesma requisição (prompt, mensagem e schema idênticos byte a byte) e passaram pela mesma verificação; a versão exata do modelo não fica registrada.
+| Programa | Regras | Verificadas | Com ressalvas | Rejeitadas | Citações OK | Parágrafos com regra | Explicados (parág. / risco) |
+|---|---|---|---|---|---|---|---|
+| `CBACT01C` | 14 | 14 | 0 | 0 | 48/48 | 93% | 100% / 100% |
+| `CBACT02C` | 9 | 9 | 0 | 0 | 26/26 | 100% | 100% / – |
+| `CBACT03C` | 9 | 9 | 0 | 0 | 21/21 | 100% | 100% / – |
+| `CBACT04C` | 13 | 13 | 0 | 0 | 32/32 | 100% | 100% / 100% |
+| `CBCUS01C` | 9 | 9 | 0 | 0 | 25/25 | 100% | 100% / – |
+| `CBEXPORT` | 18 | 18 | 0 | 0 | 69/69 | 81% | 100% / 100% |
+| `CBIMPORT` | 12 | 12 | 0 | 0 | 30/30 | 93% | 100% / 100% |
+| `CBPAUP0C` | 16 | 16 | 0 | 0 | 29/29 | 100% | 100% / 100% |
+| `CBSTM03A` | 19 | 19 | 0 | 0 | 76/76 | 87% | 100% / 100% |
+| `CBSTM03B` | 7 | 7 | 0 | 0 | 30/30 | 100% | 100% / – |
+| `CBTRN01C` | 11 | 11 | 0 | 0 | 31/31 | 75% | 100% / – |
+| `CBTRN02C` | 19 | 19 | 0 | 0 | 33/33 | 100% | 100% / 100% |
+| `CBTRN03C` | 15 | 15 | 0 | 0 | 37/37 | 87% | 100% / 100% |
+| `COACCT01` | 20 | 20 | 0 | 0 | 49/49 | 100% | 100% / 100% |
+| `COACTUPC` | 41 | 41 | 0 | 0 | 209/209 | 80% | 100% / 100% |
+| `COACTVWC` | 27 | 27 | 0 | 0 | 91/91 | 78% | 100% / 100% |
+| `COADM01C` | 13 | 13 | 0 | 0 | 34/34 | 88% | 100% / 100% |
+| `COBIL00C` | 20 | 20 | 0 | 0 | 54/54 | 94% | 100% / 100% |
+| `COBSWAIT` | 4 | 4 | 0 | 0 | 7/7 | – | – / – |
+| `COBTUPDT` | 14 | 14 | 0 | 0 | 26/26 | 100% | 100% / – |
+| `COCRDLIC` | 37 | 37 | 0 | 0 | 105/105 | 62% | 100% / 100% |
+| `COCRDSLC` | 29 | 29 | 0 | 0 | 67/67 | 78% | 100% / 100% |
+| `COCRDUPC` | 33 | 33 | 0 | 0 | 133/133 | 87% | 100% / 100% |
+| `CODATE01` | 15 | 15 | 0 | 0 | 44/44 | 100% | 100% / 100% |
+| `COMEN01C` | 16 | 16 | 0 | 0 | 51/51 | 86% | 100% / 100% |
+| `COPAUA0C` | 29 | 29 | 0 | 0 | 95/95 | 91% | 100% / 100% |
+| `COPAUS0C` | 31 | 31 | 0 | 0 | 79/79 | 100% | 100% / 100% |
+| `COPAUS1C` | 28 | 28 | 0 | 0 | 69/69 | 100% | 100% / 100% |
+| `COPAUS2C` | 12 | 12 | 0 | 0 | 28/28 | 100% | 100% / 100% |
+| `CORPT00C` | 19 | 19 | 0 | 0 | 55/55 | 100% | 100% / 100% |
+| `COSGN00C` | 16 | 16 | 0 | 0 | 37/37 | 100% | 100% / 100% |
+| `COTRN00C` | 21 | 21 | 0 | 0 | 55/55 | 94% | 100% / 100% |
+| `COTRN01C` | 17 | 17 | 0 | 0 | 41/41 | 89% | 100% / 100% |
+| `COTRN02C` | 27 | 27 | 0 | 0 | 64/64 | 89% | 100% / 100% |
+| `COTRTLIC` | 33 | 33 | 0 | 0 | 108/108 | 67% | 100% / 100% |
+| `COTRTUPC` | 30 | 30 | 0 | 0 | 89/89 | 72% | 100% / 100% |
+| `COUSR00C` | 22 | 22 | 0 | 0 | 55/55 | 88% | 100% / 100% |
+| `COUSR01C` | 15 | 15 | 0 | 0 | 46/46 | 89% | 100% / 100% |
+| `COUSR02C` | 18 | 18 | 0 | 0 | 51/51 | 82% | 100% / 100% |
+| `COUSR03C` | 17 | 17 | 0 | 0 | 35/35 | 91% | 100% / 100% |
+| `CSUTLDTC` | 11 | 11 | 0 | 0 | 23/23 | 100% | 100% / 100% |
+| `DBUNLDGS` | 13 | 13 | 0 | 0 | 20/20 | 88% | 100% / 100% |
+| `PAUDBLOD` | 11 | 11 | 0 | 0 | 22/22 | 100% | 100% / 100% |
+| `PAUDBUNL` | 14 | 14 | 0 | 0 | 39/39 | 100% | 100% / 100% |
 
 ### CBACT01C
 
@@ -373,9 +368,9 @@ Perguntas para o negócio:
 
 - Qual é o comportamento exato da rotina Assembler COBDATFT (não fornecida)? A interpretação de CODATECN-TYPE = '2' (entrada AAAA-MM-DD) e CODATECN-OUTTYPE = '2' (saída AAAAMMDD) baseia-se apenas nas condições 88 do copybook; o formato real de OUT-ACCT-REISSUE-DATE precisa ser confirmado.
 - Que valor deve ir para OUT-ACCT-CURR-CYC-DEBIT quando ACCT-CURR-CYC-DEBIT é diferente de zero? O código não copia o débito real; o valor gravado é indefinido. É defeito ou intenção?
-- Os valores fixos 2525.00, 1005.00, 1525.00, -1025.00 e -2500.00 têm significado de negócio ou são dados de teste/demonstração? A migração deve reproduzi-los?
+- Os valores fixos 2525.00, 1005.00, 1525.00, -1025.00 e -2500.00 têm significado de negócio ou são dados de teste/demonstração?
 - Em que formato ACCT-REISSUE-DATE está gravado no arquivo de contas? O ano de VBRC-REC2 e a chamada a COBDATFT pressupõem AAAA-MM-DD.
-- Os arquivos de saída não são fechados explicitamente; o JCL/ambiente garante a gravação completa no término? A versão Java deve fechá-los?
+- Os arquivos de saída não são fechados explicitamente; o JCL/ambiente garante a gravação completa no término?
 - Aceitar o status '10' nas gravações é intencional?
 - Quem consome OUTFILE, ARRYFILE e VBRCFILE (datasets PSCOMP, ARRYPS e VBPS)? Não há programas consumidores no material analisado.
 
@@ -398,9 +393,9 @@ Programa batch que lê sequencialmente, em ordem de número de cartão, todo o a
 Perguntas para o negócio:
 
 - O destino da saída dos DISPLAY (SYSOUT ou outro DD) e o tratamento posterior desse relatório dependem do JCL do job READCARD, que não foi fornecido.
-- A exibição do número completo do cartão e do CVV na saída do job é intencional (programa utilitário de conferência) ou deve ser mascarada na versão Java por exigência de segurança de dados de cartão?
+- A exibição do número completo do cartão e do CVV na saída do job é intencional (programa utilitário de conferência) ou deveria ser mascarada por exigência de segurança de dados de cartão?
 - O formato de CARD-EXPIRAION-DATE (10 posições, ex.: AAAA-MM-DD) e os valores válidos de CARD-ACTIVE-STATUS não são definidos neste programa nem no copybook.
-- O ambiente de execução trata o abend 999 de CEE3ABD com TIMING 0 como término imediato sem limpeza; a forma equivalente de sinalizar a falha ao agendador na versão Java precisa ser definida.
+- O ambiente de execução trata o abend 999 de CEE3ABD com TIMING 0 como término imediato sem limpeza; confirmar como o agendador interpreta essa falha.
 
 ### CBACT03C
 
@@ -420,7 +415,7 @@ Programa batch que lê sequencialmente, do início ao fim, o arquivo VSAM KSDS d
 
 Perguntas para o negócio:
 
-- A exibição duplicada de cada registro (linhas 78 e 96) é intencional ou um resquício de depuração? A migração deve reproduzi-la?
+- A exibição duplicada de cada registro (linhas 78 e 96) é intencional ou um resquício de depuração?
 - O FD declara o registro como FD-XREF-CARD-NUM (16) + FD-XREF-DATA (34), enquanto o copybook detalha cliente (9), conta (11) e FILLER (14); o conteúdo do FILLER não é descrito no fonte.
 - O destino da saída DISPLAY (SYSOUT) e a definição do DD XREFFILE estão no JCL READXREF, que não foi fornecido.
 - O comportamento exato de CEE3ABD com TIMING = 0 (dump, término imediato) depende do Language Environment, não presente no fonte.
@@ -447,7 +442,7 @@ Programa batch (job INTCALC) que calcula os juros mensais das contas de cartão.
 
 Perguntas para o negócio:
 
-- A não atualização da última conta (ramo ELSE inalcançável nas linhas 219-220) é um defeito conhecido? A migração deve reproduzir esse comportamento ou corrigi-lo com aprovação do negócio?
+- A não atualização da última conta (ramo ELSE inalcançável nas linhas 219-220) é um defeito conhecido?
 - Qual é o formato esperado de PARM-DATE no JCL do job INTCALC? Há garantia de 10 posições, já que PARM-LENGTH não é validado?
 - Qual é a ordem de execução do INTCALC em relação a outros jobs e ao online que gravam ACCTDATA e TCATBALF (por exemplo, a postagem diária)? Zerar ACCT-CURR-CYC-CREDIT e ACCT-CURR-CYC-DEBIT pressupõe um fechamento de ciclo.
 - O índice alternativo de XREF por número de conta admite duplicatas (vários cartões por conta)? A cláusula SELECT não declara WITH DUPLICATES. Um status '02' na leitura provocaria encerramento anormal, porque só '00' é aceito.
@@ -473,8 +468,8 @@ Programa batch do CardDemo (job READCUST) que lê sequencialmente, do início ao
 
 Perguntas para o negócio:
 
-- A exibição duplicada de cada registro (linhas 78 e 96) é intencional ou um defeito? A versão Java deve reproduzi-la?
-- A exibição integral de dados pessoais sensíveis (SSN, documento, data de nascimento, conta EFT, score de crédito) no SYSOUT sem mascaramento é aceitável do ponto de vista de privacidade e conformidade, ou a migração deve mascará-los?
+- A exibição duplicada de cada registro (linhas 78 e 96) é intencional ou um defeito?
+- A exibição integral de dados pessoais sensíveis (SSN, documento, data de nascimento, conta EFT, score de crédito) no SYSOUT sem mascaramento é aceitável do ponto de vista de privacidade e conformidade, ou deveriam ser mascarados?
 - O JCL do job READCUST não foi fornecido: não se sabe para onde é direcionado o SYSOUT, nem como o código de abend 999 é tratado pelo agendador.
 - O comportamento exato de CEE3ABD com TIMING 0 (abend imediato, código de usuário resultante, tratamento de limpeza) depende do ambiente de execução e não está no fonte.
 - O conteúdo da área FILLER de 168 bytes do registro de cliente não é descrito; ela também é exibida na saída.
@@ -569,11 +564,11 @@ Programa batch IMS que remove autorizações pendentes expiradas do banco de aut
 
 Perguntas para o negócio:
 
-- A linha 156 testa PA-APPROVED-AUTH-CNT duas vezes; a intenção original era provavelmente incluir PA-DECLINED-AUTH-CNT. A migração deve manter o comportamento atual ou corrigir? Requer decisão de negócio.
+- A linha 156 testa PA-APPROVED-AUTH-CNT duas vezes; a intenção original era provavelmente incluir PA-DECLINED-AUTH-CNT. Confirmar com o negócio qual é o comportamento correto.
 - Os resumos que não são excluídos têm contadores e valores abatidos apenas em memória e não são regravados (não há REPL). É intencional que o resumo no banco fique com totais que incluem detalhes já excluídos?
 - P-CHKP-FREQ e P-CHKP-DIS-FREQ são PIC X(05) e são comparados com contadores numéricos 9(8) (linhas 160 e 360); a comparação é alfanumérica e o padrão 5 vira '5' seguido de espaços. É preciso confirmar no compilador/ambiente o resultado efetivo dessas comparações para definir a frequência real de checkpoint.
 - O formato e a origem de PA-AUTH-DATE-9C (data juliana complementada) dependem do programa que grava o segmento, que não está nesta requisição.
-- O tratamento da virada de ano no cálculo de idade (subtração AADDD) não está previsto; confirmar se a regra deve ser corrigida na versão Java para usar diferença real de dias.
+- O tratamento da virada de ano no cálculo de idade (subtração AADDD) não está previsto; confirmar se a regra deveria usar a diferença real de dias.
 - O conteúdo do PSB PSBPAUTB e do DBD (incluindo se a exclusão do resumo remove os detalhes filhos restantes) não aparece nesta requisição.
 - O JCL CBPAUP0J (cartão SYSIN e tratamento do RC 16) não está disponível para confirmar os valores de parâmetro usados em produção.
 
@@ -608,10 +603,10 @@ Perguntas para o negócio:
 - O comportamento de CBSTM03B não está no fonte fornecido: qual o significado exato dos códigos de retorno '04' e '10' e de outros possíveis, e como cada DD (TRNXFILE, XREFFILE, CUSTFILE, ACCTFILE) é mapeado para datasets? Os fatos da análise estática só listam os datasets de saída.
 - TRNXFILE é garantidamente ordenado por número de cartão (e na mesma ordem de comparação usada na busca)? O agrupamento e a parada antecipada da busca dependem disso.
 - Os limites de 51 cartões e 10 transações por cartão são suficientes para os volumes reais? Não há tratamento quando são excedidos.
-- A perda do dígito mais alto do saldo atual (S9(10)V99 editado em 9(9).99-) é intencional ou um defeito a ser corrigido ou reproduzido na migração?
+- A perda do dígito mais alto do saldo atual (S9(10)V99 editado em 9(9).99-) é intencional ou um defeito?
 - Por que a leitura de TRNXFILE no laço de carga não aceita o código '04', ao contrário da primeira leitura? O comportamento deve ser mantido?
 - Qual código de abend resulta de CALL 'CEE3ABD' sem parâmetros, e como o job CREASTMT trata essa falha?
-- A varredura de PSA/TCB/TIOT (apenas informativa) deve ser reproduzida em Java ou pode ser descartada? O resultado de BUMP-TIOT depende da opção de compilação TRUNC.
+- A varredura de PSA/TCB/TIOT (apenas informativa) tem finalidade de negócio ou é apenas diagnóstica? O resultado de BUMP-TIOT depende da opção de compilação TRUNC.
 
 ### CBSTM03B
 
@@ -657,7 +652,7 @@ Perguntas para o negócio:
 
 - O cabeçalho diz que o programa posta as transações diárias, mas nada é gravado. A postagem efetiva (gravação em TRANSACT-FILE, atualização de saldo da conta) é feita por outro programa? Isso não aparece nesta requisição.
 - Por que CUSTFILE, CARDFILE e TRANFILE são abertos se não são usados? É resquício de versão anterior ou há dependência de JCL que exige esses DDs?
-- A segunda verificação do último registro na iteração de fim de arquivo é intencional ou defeito? A versão Java deve reproduzir as mensagens duplicadas?
+- A segunda verificação do último registro na iteração de fim de arquivo é intencional ou defeito?
 - Uma conta não encontrada deveria rejeitar a transação ou alterar o código de retorno do job? Hoje só gera mensagem.
 - Não há job nem chamador identificados na análise estática; não se sabe em que etapa do batch o programa roda nem quais datasets são associados aos DDs.
 - O comportamento de CEE3ABD com TIMING = 0 (término imediato, com ou sem dump) depende do ambiente Language Environment e não está no fonte.
@@ -721,13 +716,13 @@ Programa batch (job TRANREPT) que emite o relatório diário de transações (DA
 
 Perguntas para o negócio:
 
-- O NEXT SENTENCE da linha 177 encerra o laço principal na primeira transação fora do período (comportamento efetivo do COBOL), embora a intenção aparente seja apenas ignorar a transação. A migração deve reproduzir o comportamento efetivo ou o pretendido? É preciso confirmar com a execução real do job TRANREPT.
-- A soma repetida de TRAN-AMT no fim do arquivo (linhas 200-201), que conta duas vezes a última transação no total de página e no total geral, é conhecida e aceita pela área de negócio ou é defeito a corrigir na migração?
+- O NEXT SENTENCE da linha 177 encerra o laço principal na primeira transação fora do período (comportamento efetivo do COBOL), embora a intenção aparente seja apenas ignorar a transação. Qual dos dois é o comportamento correto? É preciso confirmar com a execução real do job TRANREPT.
+- A soma repetida de TRAN-AMT no fim do arquivo (linhas 200-201), que conta duas vezes a última transação no total de página e no total geral, é conhecida e aceita pela área de negócio ou é defeito?
 - Qual o formato das datas no DATEPARM e em TRAN-PROC-TS (supõe-se AAAA-MM-DD)? O programa compara texto e não valida o formato nem se a data inicial é menor que a final.
 - O TRANFILE (dataset AWS.M2.CARDDEMO.TRANSACT.DALY) chega ordenado por número de cartão? O programa depende disso para os totais por cartão, mas a ordenação é feita fora deste fonte (possivelmente em passo anterior do JCL, não fornecido).
 - O total do último cartão não é impresso; isso é aceito no relatório atual?
 - Com TRANFILE vazio, o conteúdo de TRAN-AMT somado no fim do arquivo é indefinido; qual o comportamento observado em produção (abend por dado inválido ou soma de zeros)?
-- O rótulo 'Account Total' corresponde a total por cartão; deve ser mantido assim ou passar a totalizar por XREF-ACCT-ID na versão Java?
+- O rótulo 'Account Total' corresponde a total por cartão; deve ser mantido assim ou deveria totalizar por XREF-ACCT-ID?
 
 ### COACCT01
 
@@ -762,8 +757,8 @@ Perguntas para o negócio:
 - Nos desvios de erro (por exemplo, erro inesperado na leitura do ACCTDAT), o programa executa EXEC CICS RETURN sem SYNCPOINT ROLLBACK. Não está claro se a requisição já retirada sob syncpoint é confirmada (perdida sem resposta) ou devolvida à fila; depende do comportamento do CICS no fim da tarefa.
 - MQOPEN usa QMGR-HANDLE-CONN, enquanto MQGET, MQPUT e MQCLOSE usam MQ-HCONN. Os dois valem 0 e nenhum MQCONN é feito. Confirmar se isso é intencional (conexão implícita do adaptador CICS-MQ).
 - Quais são os valores válidos de ACCT-ACTIVE-STATUS e o formato das datas ACCT-OPEN-DATE, ACCT-EXPIRAION-DATE e ACCT-REISSUE-DATE (X(10))? O programa apenas repassa esses campos.
-- O consumidor da fila CARD.DEMO.REPLY.ACCT sabe interpretar os valores monetários com sinal embutido e sem ponto decimal (S9(10)V99 display)? Isso precisa estar definido para a migração.
-- As chamadas repetidas a 8000-TERMINATION quando o fechamento de uma fila falha são intencionais, ou deveriam ser corrigidas na migração?
+- O consumidor da fila CARD.DEMO.REPLY.ACCT sabe interpretar os valores monetários com sinal embutido e sem ponto decimal (S9(10)V99 display)?
+- As chamadas repetidas a 8000-TERMINATION quando o fechamento de uma fila falha são intencionais, ou são um defeito?
 - O programa que envia as requisições não aparece nos fatos (called_by vazio). O formato completo esperado da mensagem de requisição além de WS-FUNC e WS-KEY não é conhecido.
 
 ### COACTUPC
@@ -866,7 +861,7 @@ Perguntas para o negócio:
 - CXACAIX é um índice alternativo com chaves únicas ou não únicas? Se uma conta tiver vários cartões e o caminho for não único, o READ pode devolver DUPKEY, que cai no ramo WHEN OTHER e é tratado como erro de arquivo; a definição do AIX não está nos fontes fornecidos.
 - O teste das linhas 283-284 (CDEMO-FROM-PROGRAM = COMEN01C e não reentrada) é feito antes de copiar a COMMAREA recebida; qual é o conteúdo inicial de CARDDEMO-COMMAREA na WORKING-STORAGE em produção e o comportamento pretendido nesse caso?
 - Exibir dados de conta quando a conta não foi encontrada em ACCTDAT mas o cliente foi (condição OU na linha 471-472) é intencional? O conteúdo de ACCOUNT-RECORD nesse caso é indefinido.
-- A perda do dígito mais significativo de saldos e limites a partir de 1.000.000.000,00 na tela é aceitável, ou a migração deve corrigir o formato?
+- A perda do dígito mais significativo de saldos e limites a partir de 1.000.000.000,00 na tela é aceitável, ou é um defeito de formato?
 - A troca do tipo de usuário para 'U' ao sair com PF3 (linha 344) é intencional, já que retira o perfil de administrador da sessão?
 - Qual é o domínio de valores de ACCT-ACTIVE-STATUS e CUST-PRI-CARD-HOLDER-IND? O programa apenas os exibe.
 - Como o mapa BMS COACTVW trata entrada parcial no campo numérico ACCTSIDI (justificação, preenchimento com zeros ou espaços)? Isso define se números com menos de 11 dígitos são aceitos; a definição BMS fonte não foi fornecida.
@@ -898,7 +893,7 @@ Perguntas para o negócio:
 - O programa não verifica se o usuário é administrador (CDEMO-USRTYP-ADMIN em COCOM01Y não é testado); o controle de acesso ao menu depende de quem chama (provavelmente COSGN00C), que não foi fornecido.
 - Na chamada sem commarea (EIBCALEN = 0) o código grava 'COSGN00C' em CDEMO-FROM-PROGRAM e não em CDEMO-TO-PROGRAM; o destino do XCTL depende do valor inicial de CDEMO-TO-PROGRAM na WORKING-STORAGE (sem cláusula VALUE). É intencional ou defeito? O comportamento depende da inicialização de memória do CICS.
 - WS-USRSEC-FILE ('USRSEC') e o copybook CSUSR01Y (SEC-USER-DATA) são declarados mas não usados neste programa; confirmar se é resíduo.
-- WS-RESP-CD/WS-REAS-CD do RECEIVE MAP não são testados: qual deve ser o comportamento esperado em MAPFAIL (ENTER sem digitar nada) na versão Java?
+- WS-RESP-CD/WS-REAS-CD do RECEIVE MAP não são testados: qual deve ser o comportamento esperado em MAPFAIL (ENTER sem digitar nada)?
 - Os programas de destino (COUSR00C, COUSR01C, COUSR02C, COUSR03C, COTRTLIC, COTRTUPC) e o próprio COSGN00C não foram fornecidos; o que cada um espera em CDEMO-PGM-CONTEXT = 0 e nos campos CDEMO-FROM-* não pode ser confirmado aqui.
 - A linha comentada indica que CDEMO-ADMIN-OPT-COUNT era 4 antes da versão Db2; ambientes sem Db2 podem precisar das opções 5 e 6 desativadas, mas isso não está no fonte.
 
@@ -931,7 +926,7 @@ Programa CICS online (transação CB00) de pagamento de fatura: o usuário infor
 
 Perguntas para o negócio:
 
-- O fato de erros na leitura do CXACAIX, no STARTBR/READPREV do TRANSACT e no WRITE da transação não impedirem a atualização do saldo é intencional ou defeito? A migração deve reproduzir esse comportamento?
+- O fato de erros na leitura do CXACAIX, no STARTBR/READPREV do TRANSACT e no WRITE da transação não impedirem a atualização do saldo é intencional ou defeito?
 - O significado de negócio de TRAN-TYPE-CD '02' e TRAN-CAT-CD 2 depende de tabelas de tipo/categoria de transação que não estão nesta requisição.
 - Quais programas preenchem CDEMO-CB00-TRN-SELECTED e com que conteúdo? O nome sugere uma transação selecionada, mas o campo é usado como número de conta; a análise estática não lista chamadores (called_by vazio).
 - O comportamento de COMEN01C e COSGN00C (destinos de XCTL) não está nesta requisição.
@@ -953,7 +948,7 @@ Utilitário batch do CardDemo que suspende a execução do job por um tempo info
 
 Perguntas para o negócio:
 
-- O comportamento da rotina Assembler MVSWAIT (unidade efetiva, limites, códigos de retorno) não está no material fornecido; é preciso obter o fonte para a reescrita.
+- O comportamento da rotina Assembler MVSWAIT (unidade efetiva, limites, códigos de retorno) não está no material fornecido; é preciso obter o fonte.
 - O cabeçalho fala em PARM, mas o programa lê o valor da SYSIN; qual valor o job WAITSTEP fornece na SYSIN e em que formato (alinhamento, zeros à esquerda)?
 - Qual deve ser o comportamento esperado quando o valor lido não é numérico ou está em branco?
 - O programa não define código de retorno; o job WAITSTEP depende de algum RC específico deste passo?
@@ -1088,7 +1083,7 @@ Perguntas para o negócio:
 - Quais são os valores válidos e o significado de CARD-ACTIVE-STATUS? Não há definição no fonte fornecido.
 - Qual é o formato real de CARD-EXPIRAION-DATE no arquivo CARDDAT? O REDEFINES pressupõe ano nas posições 1-4, mês em 6-7 e dia em 9-10.
 - CDEMO-LAST-MAPSET é preenchido pelo programa COCRDLIC com 'COCRDLI'? Isso não aparece neste fonte e determina se os critérios ficam protegidos.
-- O comportamento de CC-ACCT-ID-N EQUAL ZEROS e CC-CARD-NUM-N EQUAL ZEROS quando o conteúdo não é numérico depende do compilador; confirmar a semântica para reproduzir em Java.
+- O comportamento de CC-ACCT-ID-N EQUAL ZEROS e CC-CARD-NUM-N EQUAL ZEROS quando o conteúdo não é numérico depende do compilador; confirmar a semântica com o compilador em uso.
 - A cópia dos copybooks CVCUS01Y (cliente) e CSUSR01Y (usuário) não é usada no fluxo; confirmar que não há uso indireto.
 - Qual o conteúdo da área WS-THIS-PROGCOMMAREA (CA-FROM-PROGRAM, CA-FROM-TRANID) esperado de outros programas? Ela é transportada, mas não é lida nem preenchida por este programa.
 
@@ -1134,7 +1129,7 @@ Programa CICS online (transação CCUP) que permite consultar e alterar os dados
 
 Perguntas para o negócio:
 
-- CCUP-NEW-CVV-CD nunca recebe o CVV lido; confirmar com o negócio se a regravação do cartão pode alterar ou corromper o CVV em produção e qual deve ser o comportamento na versão Java (preservar CARD-CVV-CD do registro lido?).
+- CCUP-NEW-CVV-CD nunca recebe o CVV lido; confirmar com o negócio se a regravação do cartão pode alterar ou corromper o CVV em produção e se o CARD-CVV-CD do registro lido deveria ser preservado.
 - A conta digitada é gravada em CARD-ACCT-ID sem conferência com a conta dona do cartão. É intencional permitir mudar a conta do cartão por esta tela, ou a leitura deveria usar também a conta (há a constante CARDAIX, LIT-CARDFILENAME-ACCT-PATH, definida e não usada)?
 - A definição BMS do mapa COCRDUP não foi fornecida (só o copybook). Não se sabe se o campo escuro do dia (EXPDAY) e os campos protegidos têm FSET no mapa; se o dia não retornar na RECEIVE, CCUP-NEW-EXPDAY ficaria com LOW-VALUES, afetando a data gravada e a detecção de 'sem alteração'.
 - Comportamento das condições VALID-MONTH e VALID-YEAR (PIC 9 redefinindo PIC X) quando o usuário digita caracteres não numéricos ou um único dígito com espaço: depende do compilador e das opções de compilação, que não estão nos fontes.
@@ -1171,7 +1166,7 @@ Perguntas para o negócio:
 - A definição da transação CDRD e do processo de gatilho (qual fila dispara o programa) não aparece no fonte; o nome da fila de entrada só é conhecido em tempo de execução.
 - O conteúdo da requisição (WS-FUNC, WS-KEY) e a fila de resposta do solicitante (SAVE-REPLY2Q) são ignorados: isso é intencional ou a resposta deveria ir para MQMD-REPLYTOQ e depender da função pedida?
 - Em caso de erro, o programa grava na fila de erros e termina com EXEC CICS RETURN sem rollback explícito; a requisição lida sob syncpoint será confirmada (consumida) ou desfeita? Depende do comportamento de fim de tarefa do CICS.
-- O separador de hora padrão de TIMESEP e o fuso horário do ASKTIME dependem da configuração do CICS; a regra de normalização de data/hora no comparador da migração precisa ser definida.
+- O separador de hora padrão de TIMESEP e o fuso horário do ASKTIME dependem da configuração do CICS; confirmar a configuração em produção.
 - O comportamento do PERFORM recursivo de 8000-TERMINATION nas falhas de MQCLOSE depende do compilador e das opções de execução.
 
 ### COMEN01C
@@ -1200,8 +1195,8 @@ Programa CICS online (transação CM00) que exibe o menu principal do CardDemo p
 Perguntas para o negócio:
 
 - O comportamento dos programas chamados por XCTL (COACTVWC, COACTUPC, COCRDLIC, COCRDSLC, COCRDUPC, COTRN00C, COTRN01C, COTRN02C, CORPT00C, COBIL00C, COPAUS0C, COSGN00C) não está no material fornecido.
-- Sem commarea (EIBCALEN = 0), o código grava COSGN00C em CDEMO-FROM-PROGRAM e não em CDEMO-TO-PROGRAM; o destino depende do valor inicial de CDEMO-TO-PROGRAM na working storage, que não tem VALUE. É intencional ou um defeito? A migração deve fixar o destino em COSGN00C?
-- Quando a opção é inválida, o índice WS-OPTION (0 ou maior que 12) é usado em CDEMO-MENU-OPT-USRTYPE sem proteção. O comportamento real depende das opções de compilação (ex.: verificação de limites); qual comportamento deve ser reproduzido?
+- Sem commarea (EIBCALEN = 0), o código grava COSGN00C em CDEMO-FROM-PROGRAM e não em CDEMO-TO-PROGRAM; o destino depende do valor inicial de CDEMO-TO-PROGRAM na working storage, que não tem VALUE. É intencional ou um defeito?
+- Quando a opção é inválida, o índice WS-OPTION (0 ou maior que 12) é usado em CDEMO-MENU-OPT-USRTYPE sem proteção. O comportamento real depende das opções de compilação (ex.: verificação de limites); qual é o comportamento esperado?
 - A resposta do RECEIVE MAP (WS-RESP-CD/WS-REAS-CD) não é verificada; não se sabe o que o programa deve fazer em caso de MAPFAIL ou outro erro de recepção.
 - Apenas COPAUS0C é verificado com INQUIRE PROGRAM antes do XCTL; para os demais programas não há tratamento caso não estejam instalados (sem HANDLE/RESP no XCTL). Qual o comportamento esperado nesse caso?
 - WS-USRSEC-FILE ('USRSEC') e o copybook CSUSR01Y são declarados mas não usados; as linhas que copiariam usuário e tipo para a commarea estão comentadas. Confirmar que o tipo de usuário vem sempre preenchido pelo programa anterior na commarea.
@@ -1246,14 +1241,14 @@ Programa CICS online (transação CP00), acionado por gatilho MQ, que lê da fil
 Perguntas para o negócio:
 
 - Os copybooks MQ (CMQODV, CMQMDV, CMQV, CMQTML, CMQPMOV, CMQGMOV) não foram fornecidos; a unidade de WS-WAIT-INTERVAL (5000) e de MQMD-EXPIRY (50) e os valores das constantes MQ não podem ser confirmados aqui.
-- 8400-UPDATE-SUMMARY soma PA-TRANSACTION-AMT (do pedido anterior) ao total recusado: é defeito a corrigir na migração (usar o valor do pedido atual) ou comportamento a reproduzir?
+- 8400-UPDATE-SUMMARY soma PA-TRANSACTION-AMT (do pedido anterior) ao total recusado: é defeito (o esperado seria o valor do pedido atual) ou comportamento intencional?
 - WS-RESP-LENGTH não é reiniciado entre pedidos, acumulando respostas na mesma mensagem MQ: confirmar se em produção só é processado um pedido por execução ou se é defeito.
 - WS-PAUT-SMRY-SEG-FLG não é reiniciado quando o cartão não está no XREF, podendo aprovar com dados do resumo do pedido anterior: confirmar se é defeito.
 - Em pedido aprovado, PA-CASH-BALANCE é zerado: a intenção de negócio (zerar saldo de saque a cada aprovação) precisa ser confirmada.
 - Após erro crítico, 9990-END-ROUTINE executa EXEC CICS RETURN sem SYNCPOINT ROLLBACK explícito: confirmar se as atualizações IMS já feitas no pedido corrente são confirmadas ou desfeitas pelo ambiente CICS/IMS, considerando que a resposta MQ já pode ter sido enviada.
 - O programa não verifica situação da conta (ACCT-ACTIVE-STATUS), validade do cartão (PA-RQ-CARD-EXPIRY-DATE) nem fraude; os motivos 4200, 4300, 5100 e 5200 nunca são gerados. Essas verificações existem em outro programa ou estão pendentes (5600-READ-PROFILE-DATA está vazio)?
 - Os nomes de arquivo CARDDAT e CARDAIX são declarados (WS-CARDFILENAME, WS-CARDFILENAME-ACCT-PATH) mas não usados neste programa.
-- Comportamento de FUNCTION NUMVAL com valor em texto inválido ou vazio não é tratado no programa; definir o comportamento esperado na migração.
+- Comportamento de FUNCTION NUMVAL com valor em texto inválido ou vazio não é tratado no programa; definir o comportamento esperado.
 - O erro de leitura da fila (M003) é classificado como subsistema CICS (ERR-CICS) e usa PA-CARD-NUM (do detalhe anterior) como chave do evento: confirmar se é intencional.
 
 ### COPAUS0C
@@ -1302,7 +1297,7 @@ Perguntas para o negócio:
 - O comportamento de COPAUS1C ao receber CDEMO-CPVS-PAU-SELECTED e CDEMO-CPVS-PAU-SEL-FLG não está neste fonte.
 - O campo de status da conta na tela (ACCSTATO) nunca é preenchido; confirmar se deveria exibir ACCT-ACTIVE-STATUS.
 - A lista exibe PA-APPROVED-AMT (valor aprovado) e não PA-TRANSACTION-AMT; para autorizações negadas o valor exibido depende do que foi gravado em PA-APPROVED-AMT. Confirmar se é o comportamento desejado.
-- Não há limite para o número de páginas, mas a tabela de chaves de páginas anteriores tem 20 posições; definir o comportamento esperado na migração.
+- Não há limite para o número de páginas, mas a tabela de chaves de páginas anteriores tem 20 posições; definir o comportamento esperado.
 - WS-CARDFILENAME ('CARDDAT') e WS-CCXREF-FILE ('CCXREF') são declarados mas não usados.
 
 ### COPAUS1C
@@ -1480,7 +1475,7 @@ Perguntas para o negócio:
 - O comportamento dos programas COTRN01C (detalhe da transação), COMEN01C (menu) e COSGN00C (sign-on) não está neste fonte; o uso de CDEMO-CT00-TRN-SELECTED por COTRN01C precisa ser confirmado no fonte dele.
 - A definição BMS do campo TRNIDINI (JUSTIFY, preenchimento) não foi fornecida: um Tran ID digitado com menos de 16 dígitos e completado com espaços falharia no teste IS NUMERIC; confirmar como o mapa entrega o campo.
 - Após STARTBR com NOTFND o programa executa ENDBR sem RESP; confirmar se, no ambiente CICS em uso, isso gera condição de erro (INVREQ) e encerramento anormal da transação.
-- No caminho de filtro não numérico, TRAN-ID não recebe valor antes do STARTBR e o browse não é encerrado com ENDBR; confirmar o efeito esperado e se deve ser reproduzido na migração.
+- No caminho de filtro não numérico, TRAN-ID não recebe valor antes do STARTBR e o browse não é encerrado com ENDBR; confirmar o efeito esperado.
 - Quando a COMMAREA vem de outro programa (ex.: menu) com tamanho menor que CARDDEMO-COMMAREA completa, o bloco CDEMO-CT00-INFO fica preenchido com espaços; confirmar o tamanho da COMMAREA enviada pelos chamadores.
 - Na primeira entrada, o descarte do primeiro READNEXT depende da tecla (EIBAID) usada no programa anterior; se não for ENTER, PF7 ou PF3, o primeiro registro do arquivo seria pulado. Confirmar a tecla com que os chamadores transferem para este programa.
 - O formato de TRAN-ORIG-TS no arquivo TRANSACT (AAAA-MM-DD HH:MM:SS.ffffff) é presumido pelo layout WS-TIMESTAMP; confirmar com os dados reais.
@@ -1512,12 +1507,12 @@ Programa CICS online (transação CT01) que exibe, somente para consulta, os dad
 Perguntas para o negócio:
 
 - O formato real de TRAN-ORIG-TS e TRAN-PROC-TS no arquivo não aparece no fonte; confirmar se as 10 primeiras posições exibidas correspondem à data (ex.: AAAA-MM-DD).
-- A leitura do TRANSACT usa UPDATE sem regravação; confirmar se é intencional ou se a versão Java deve fazer apenas leitura sem reserva do registro.
+- A leitura do TRANSACT usa UPDATE sem regravação; confirmar se é intencional ou se deveria ser apenas leitura, sem reserva do registro.
 - O preenchimento de CDEMO-CT01-TRN-SELECTED e de CDEMO-FROM-PROGRAM depende de programas chamadores (ex.: COTRN00C) que não estão neste fonte.
 - A definição física da tela (mapset BMS COTRN01: atributos, posições, campos protegidos) não foi fornecida; só a área simbólica COTRN01.CPY.
 - Os copybooks padrão DFHAID e DFHBMSCA não foram fornecidos; assume-se o significado padrão do CICS para DFHENTER, DFHPF3, DFHPF4 e DFHPF5.
 - WS-TRAN-DATE é declarado com valor '00/00/00' mas não é usado no procedimento; confirmar se é resíduo sem efeito.
-- Falhas do RECEIVE MAP (WS-RESP-CD) não são verificadas; definir o comportamento esperado na versão migrada.
+- Falhas do RECEIVE MAP (WS-RESP-CD) não são verificadas; definir o comportamento esperado.
 
 ### COTRN02C
 
@@ -1558,7 +1553,7 @@ Perguntas para o negócio:
 - Qual o significado da mensagem '2513' devolvida por CSUTLDTC, que faz uma data com severidade diferente de '0000' ser aceita? O fonte de CSUTLDTC não foi fornecido.
 - A definição BMS do mapa COTRN02 (justificação e preenchimento dos campos de entrada) não foi fornecida: os testes IS NUMERIC sobre ACTIDINI (11), CARDNINI (16), MIDI (9), TTYPCDI (2) e TCATCDI (4) exigem todas as posições com dígitos? Uma conta digitada com menos de 11 dígitos seria rejeitada?
 - CDEMO-CT02-TRN-SELECTED (transação selecionada vinda da COMMAREA) é movido para o campo de número do cartão. É intencional (o chamador envia um número de cartão) ou é um defeito?
-- A geração do TRAN-ID (último ID + 1) não tem bloqueio entre leitura e gravação, e o arquivo TRANSACT também é gravado por outros programas, inclusive batch. Como deve ser garantida a unicidade na versão Java?
+- A geração do TRAN-ID (último ID + 1) não tem bloqueio entre leitura e gravação, e o arquivo TRANSACT também é gravado por outros programas, inclusive batch. Como a unicidade é garantida em produção?
 - O programa não lê nem atualiza o arquivo de contas (ACCTDAT) nem valida limite ou situação da conta. A atualização de saldo e a validação de crédito são feitas por outro processo (ex.: lançamento batch)?
 - As datas TRAN-ORIG-TS e TRAN-PROC-TS (26 posições, nome sugere timestamp) são gravadas apenas com 'YYYY-MM-DD' seguido de espaços. Os programas que leem TRANSACT esperam esse formato?
 - Com o arquivo TRANSACT vazio, o STARTBR com HIGH-VALUES retorna NOTFND (rejeitando a inclusão) ou NORMAL seguido de ENDFILE no READPREV? O comportamento depende do CICS e não pode ser confirmado pelo fonte.
@@ -1652,8 +1647,8 @@ Programa CICS online (transação CTTU) de manutenção da tabela DB2 CARDDEMO.T
 
 Perguntas para o negócio:
 
-- As falhas de UPDATE/INSERT terminam no estado 'alteração concluída' por causa da sobrescrita de WS-RETURN-MSG pelo STRING: é o comportamento esperado ou um defeito a corrigir na migração?
-- Não há controle de concorrência (DATA-WAS-CHANGED-BEFORE-UPDATE nunca é ativado): a versão Java deve manter a gravação sem verificar alteração por outro usuário?
+- As falhas de UPDATE/INSERT terminam no estado 'alteração concluída' por causa da sobrescrita de WS-RETURN-MSG pelo STRING: é o comportamento esperado ou um defeito?
+- Não há controle de concorrência (DATA-WAS-CHANGED-BEFORE-UPDATE nunca é ativado): a gravação sem verificar alteração por outro usuário é aceitável?
 - Quais tabelas filhas provocam o SQLCODE -532 na exclusão? O copybook DCLTRCAT (TRANSACTION_TYPE_CATEGORY) é incluído mas não é usado no fonte; a integridade referencial não está visível aqui.
 - Após a exclusão com -532 o estado fica '8' (início de exclusão), que não tem tratamento explícito em 2000-DECIDE-ACTION; é preciso confirmar em teste se a interação seguinte leva ao abend 'UNEXPECTED DATA SCENARIO'.
 - A descrição gravada sempre com 50 posições (espaços à direita) deve ser mantida, considerando que outros programas batch e online também gravam CARDDEMO.TRANSACTION_TYPE?
@@ -1697,7 +1692,7 @@ Perguntas para o negócio:
 - CDEMO-CU00-INFO é declarado logo após COPY COCOM01Y e passa a fazer parte de CARDDEMO-COMMAREA. Se o programa chamador (ex.: COADM01C) enviar uma commarea mais curta, o estado de paginação vem com valores iniciais da WORKING-STORAGE. Confirmar o tamanho da commarea usado pelos chamadores.
 - O significado funcional das opções 'U' e 'D' e o tratamento de CDEMO-CU00-USR-SELECTED dependem de COUSR02C e COUSR03C, que não foram fornecidos.
 - Os valores possíveis de SEC-USR-TYPE exibidos na coluna de tipo não são definidos neste programa (os níveis 88 'A'/'U' existem só para CDEMO-USER-TYPE na commarea).
-- WS-USER-DATA, WS-REC-COUNT e WS-PAGE-NUM são declarados mas não usados na PROCEDURE DIVISION; confirmar se podem ser descartados na migração.
+- WS-USER-DATA, WS-REC-COUNT e WS-PAGE-NUM são declarados mas não usados na PROCEDURE DIVISION; confirmar se são resquícios sem uso.
 - Os atributos do mapa BMS COUSR00 (campos protegidos, FSET) não foram fornecidos; eles definem quais campos das linhas voltam no RECEIVE quando as linhas não são limpas.
 
 ### COUSR01C
@@ -1793,7 +1788,7 @@ Perguntas para o negócio:
 - Qual programa chama o COUSR03C e preenche CDEMO-CU03-USR-SELECTED? A análise estática não lista chamadores, e a compatibilidade do layout da extensão CDEMO-CU03-INFO depende desse chamador.
 - Qual resposta o CICS devolve ao DELETE sem RIDFLD quando a leitura com UPDATE anterior falhou (por exemplo, NOTFND)? Pelo código, qualquer resposta diferente de NORMAL e NOTFND resulta em 'Unable to Update User...'; o código exato depende do CICS.
 - O programa não verifica se o operador é administrador (CDEMO-USRTYP-ADMIN) nem impede a exclusão do próprio usuário logado (CDEMO-USER-ID) ou de outro administrador. Existe esse controle em outro ponto (menu, segurança da transação)?
-- O USRSEC também é gravado por outros programas; a leitura com UPDATE no caminho ENTER mantém o bloqueio até o fim da tarefa. É preciso confirmar o comportamento de concorrência esperado na versão Java.
+- O USRSEC também é gravado por outros programas; a leitura com UPDATE no caminho ENTER mantém o bloqueio até o fim da tarefa. É preciso confirmar o comportamento de concorrência esperado.
 - Os copybooks padrão DFHAID e DFHBMSCA (constantes DFHENTER, DFHPF3, DFHPF4, DFHPF5, DFHPF12, DFHGREEN, DFHNEUTR) não foram fornecidos; assume-se o significado padrão do CICS.
 
 ### CSUTLDTC
@@ -1817,9 +1812,9 @@ Subprograma utilitário de validação de datas, chamado por COACTUPC, CORPT00C 
 Perguntas para o negócio:
 
 - Quais máscaras de formato os chamadores (COACTUPC, CORPT00C, COTRN02C) enviam em LS-DATE-FORMAT? Os fontes dos chamadores não estão nesta requisição.
-- Os chamadores decidem a validade pelo RETURN-CODE, pelo texto em LS-RESULT (posições 21-35) ou pelo número da mensagem? Isso define qual parte da saída precisa ser preservada exatamente na migração.
-- As regras de validade (faixa de anos suportada, tratamento de espaços à direita, eras) são do CEEDAYS, que não está no fonte; é preciso definir o comportamento equivalente em Java e testá-lo contra o CEEDAYS real.
-- O MOVE de WS-DATE-TO-TEST para WS-DATE (linha 122) coloca bytes binários no campo 'TstDate:' da mensagem; é comportamento intencional ou defeito a corrigir na migração? Algum chamador lê essas posições?
+- Os chamadores decidem a validade pelo RETURN-CODE, pelo texto em LS-RESULT (posições 21-35) ou pelo número da mensagem?
+- As regras de validade (faixa de anos suportada, tratamento de espaços à direita, eras) são do CEEDAYS, que não está no fonte; é preciso confirmar esse comportamento contra o CEEDAYS em produção.
+- O MOVE de WS-DATE-TO-TEST para WS-DATE (linha 122) coloca bytes binários no campo 'TstDate:' da mensagem; é comportamento intencional ou defeito? Algum chamador lê essas posições?
 - Pode o CEEDAYS devolver severidade negativa ou maior que 9999? O programa copia para campo sem sinal de 4 dígitos.
 - O valor de RETURN-CODE deixado por este subprograma é testado pelos chamadores ou pode ser sobrescrito por chamadas posteriores antes de ser lido?
 
@@ -1847,11 +1842,11 @@ Perguntas para o negócio:
 
 - O PSB (há referência comentada a 'IMSUNLOD') e os DBDs dos três PCBs não estão no material; a correspondência PAUTBPCB = base de autorizações, PASFLPCB = GSAM de sumários e PADFLPCB = GSAM de detalhes depende da ordem dos PCBs no PSB, que não foi fornecido.
 - Os DDs e datasets dos dois arquivos GSAM no job UNLDGSAM não aparecem nos fatos; é preciso confirmar nomes e formato de registro esperados pelos consumidores.
-- O descarte silencioso de sumários com PA-ACCT-ID não numérico (e de seus detalhes) é intencional? A migração deve reproduzir esse descarte ou registrar as rejeições?
-- Os parâmetros de PRM-INFO (dias de expiração, frequência de checkpoint, debug) estão declarados, mas o ACCEPT de SYSIN está comentado; confirmar que devem ser ignorados na migração.
+- O descarte silencioso de sumários com PA-ACCT-ID não numérico (e de seus detalhes) é intencional? As rejeições deveriam ser registradas?
+- Os parâmetros de PRM-INFO (dias de expiração, frequência de checkpoint, debug) estão declarados, mas o ACCEPT de SYSIN está comentado; confirmar que não são usados.
 - Como o arquivo de detalhes não carrega a chave da conta, o programa que recarrega os GSAM depende da ordem intercalada sumário/detalhes; confirmar esse contrato com o programa de carga.
 - Não há checkpoint/restart: confirmar o procedimento operacional de reexecução após abend com descarga parcial.
-- Os contadores WS-NO-SUMRY-READ e WS-AUTH-SMRY-PROC-CNT não são reportados; a migração deve emitir totais de controle?
+- Os contadores WS-NO-SUMRY-READ e WS-AUTH-SMRY-PROC-CNT não são reportados; há exigência de totais de controle?
 
 ### PAUDBLOD
 
@@ -1875,10 +1870,10 @@ Perguntas para o negócio:
 
 - O mapeamento DD-dataset (INFILE1/INFILE2 para AWS.M2.CARDDEMO.PAUTDB.ROOT.FILEO / CHILD.FILEO) não aparece no fonte; o JCL LOADPADB não foi fornecido.
 - O DBD e o PSB não foram fornecidos: não é possível confirmar que ACCNTID corresponde a PA-ACCT-ID, qual é a chave de PAUTDTL1 (presumivelmente PA-AUTHORIZATION-KEY) nem se as chaves são únicas, o que determina quando o status 'II' ocorre.
-- O descarte silencioso de detalhes cuja raiz não é encontrada no GU (IF aninhado em 3100-INSERT-CHILD-SEG) é intencional ou defeito? A migração deve reproduzir o comportamento real ou abortar?
-- Erros de leitura que não sejam fim de arquivo não interrompem o laço; deve a versão Java reproduzir isso (com risco de laço infinito) ou abortar?
+- O descarte silencioso de detalhes cuja raiz não é encontrada no GU (IF aninhado em 3100-INSERT-CHILD-SEG) é intencional ou defeito? O esperado seria abortar?
+- Erros de leitura que não sejam fim de arquivo não interrompem o laço (com risco de laço infinito); o esperado seria abortar?
 - Em caso de abend (RC 16 via GOBACK, sem checkpoint), as inserções já feitas são mantidas ou desfeitas? Depende da configuração IMS/JCL, não fornecida.
-- Diversas áreas declaradas não são usadas (PRM-INFO com P-EXPIRY-DAYS e P-CHKP-FREQ, WS-EXPIRY-DAYS, contadores WS-NO-SUMRY-READ etc., WK-CHKPT-ID, WS-PGMNAME 'IMSUNLOD'); o programa não emite totais de controle. Há exigência de contagens/reconciliação na migração?
+- Diversas áreas declaradas não são usadas (PRM-INFO com P-EXPIRY-DAYS e P-CHKP-FREQ, WS-EXPIRY-DAYS, contadores WS-NO-SUMRY-READ etc., WK-CHKPT-ID, WS-PGMNAME 'IMSUNLOD'); o programa não emite totais de controle. Há exigência de contagens ou reconciliação?
 - A PROCEDURE DIVISION declara USING IO-PCB-MASK e PAUTBPCB, mas o ENTRY 'DLITCBL' recebe só PAUTBPCB; a correspondência com a ordem das PCBs no PSB precisa ser confirmada.
 
 ### PAUDBUNL
@@ -1908,83 +1903,23 @@ Perguntas para o negócio:
 - O PSB (provavelmente IMSUNLOD, segundo WS-PGMNAME e a mensagem de erro) e o DBD da base de autorizações não foram fornecidos: ordem dos segmentos, sequência das chaves e opções de processamento do PCB não podem ser confirmadas.
 - O job UNLDPADB trata o RC 16 (por exemplo, impedindo passos seguintes ou descartando os arquivos parciais)? Isso não aparece no material.
 - Os contadores (WS-NO-SUMRY-READ, WS-AUTH-SMRY-PROC-CNT) somam resumos e detalhes juntos e nunca são reportados; WS-NO-DTL-READ existe mas não é usado. É intencional ou resquício de outro programa?
-- A exclusão silenciosa de resumos com PA-ACCT-ID não numérico é regra de negócio desejada ou deve gerar registro de rejeição na versão Java?
+- A exclusão silenciosa de resumos com PA-ACCT-ID não numérico é regra de negócio desejada ou deveria gerar registro de rejeição?
 - O status IMS 'FW' deveria ser aceito como sucesso, como define o nível 88 STATUS-OK, ou o encerramento atual com RC 16 é o comportamento esperado?
 - Os parâmetros de PRM-INFO (dias de expiração, frequência de checkpoint) foram desativados de propósito? Não há checkpoint IMS neste programa.
 
-## 8. Plano de migração
+## 8. Lacunas de informação e confirmações
 
-Ordem por dependência (CALL e EXEC CICS LINK (XCTL é navegação e não cria dependência)): cada onda só depende das anteriores. Dentro da onda, batch antes de online e menor risco antes de maior. Telas CICS migram como serviços; a interface fica fora do preço base.
+O que o fonte não responde e precisa ser obtido ou confirmado com o cliente.
 
-### Onda 0 (39 programas)
-
-| Programa | Papel | Nota | Faixa | Observações |
-|---|---|---|---|---|
-| `CBACT02C` | batch | 0 | baixo | regras verificadas |
-| `CBACT03C` | batch | 0 | baixo | regras verificadas |
-| `CBCUS01C` | batch | 0 | baixo | regras verificadas |
-| `COBTUPDT` | batch | 6 | baixo | dado compartilhado: operação paralela; regras verificadas |
-| `PAUDBLOD` | batch | 7 | baixo | regras verificadas |
-| `CBEXPORT` | batch | 11 | médio | regras verificadas |
-| `CBIMPORT` | batch | 11 | médio | regras verificadas |
-| `CBTRN03C` | batch | 11 | médio | regras verificadas |
-| `DBUNLDGS` | batch | 12 | médio | regras verificadas |
-| `PAUDBUNL` | batch | 12 | médio | regras verificadas |
-| `CBACT04C` | batch | 17 | médio | dado compartilhado: operação paralela; regras verificadas |
-| `CBPAUP0C` | batch | 17 | médio | regras verificadas |
-| `CBTRN02C` | batch | 17 | médio | dado compartilhado: operação paralela; regras verificadas |
-| `CBSTM03B` | subprogram | 3 | baixo | regras verificadas |
-| `CSUTLDTC` | subprogram | 5 | baixo | regras verificadas |
-| `COBDATFT` | subprogram | 18 | alto | Assembler: reescrita manual |
-| `MVSWAIT` | subprogram | 18 | alto | Assembler: reescrita manual |
-| `COADM01C` | online | 6 | baixo | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COSGN00C` | online | 6 | baixo | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COMEN01C` | online | 8 | baixo | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COPAUS2C` | online | 8 | baixo | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COUSR01C` | online | 8 | baixo | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `COTRN01C` | online | 9 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COUSR03C` | online | 11 | médio | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `COACCT01` | online | 12 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COUSR02C` | online | 13 | médio | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `CODATE01` | online | 14 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COTRN00C` | online | 14 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COUSR00C` | online | 14 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COACTVWC` | online | 17 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COCRDSLC` | online | 17 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COPAUS0C` | online | 20 | alto | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COBIL00C` | online | 24 | alto | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `COCRDLIC` | online | 24 | alto | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COPAUA0C` | online | 24 | alto | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COCRDUPC` | online | 25 | alto | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `COTRTUPC` | online | 32 | crítico | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `COTRTLIC` | online | 34 | crítico | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `CBTRN01C` | unknown | 4 | baixo | sem ponto de entrada: confirmar se ainda é usado; regras verificadas |
-
-### Onda 1 (7 programas)
-
-| Programa | Papel | Nota | Faixa | Observações |
-|---|---|---|---|---|
-| `COBSWAIT` | batch | 4 | baixo | chama Assembler; regras verificadas |
-| `CBACT01C` | batch | 8 | baixo | chama Assembler; regras verificadas |
-| `CBSTM03A` | batch | 24 | alto | regras verificadas |
-| `CORPT00C` | online | 11 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COPAUS1C` | online | 14 | médio | lógica em serviço; interface fora do preço base; regras verificadas |
-| `COTRN02C` | online | 21 | alto | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-| `COACTUPC` | online | 36 | crítico | lógica em serviço; interface fora do preço base; dado compartilhado: operação paralela; regras verificadas |
-
-## 9. Pendências para a Fase 2
-
-| Item | Detalhe | Bloqueia |
+| Item | Detalhe | Prioridade |
 |---|---|---|
-| Opções de compilação | nenhuma CBL/PROCESS nos fontes; 21 programas têm aritmética decimal ou binária que depende de TRUNC/ARITH/NUMPROC. Coletar das listagens de compilação. | sim |
-| Fonte ausente: COCRDSEC | programa sem fonte (1 referência(s)) | sim |
-| Assembler | COBDATFT, MVSWAIT: reescrita manual, orçada à parte. | não |
-| DD ausente: CBIMPORT/STEP01 CARDOUT | CBIMPORT abre CARDOUT, que o JCL não declara (app/jcl/CBIMPORT.jcl:22) | não |
-| Ordem dos jobs | 9 pares de jobs usam o mesmo dado sem ordem declarada no agendador; confirmar com a operação. | não |
-| Jobs fora do agendador | 29 jobs sem agendamento nos fontes: confirmar se rodam sob demanda ou se o agendador exportado está incompleto. | não |
-| Perguntas ao negócio | 300 perguntas abertas nas regras extraídas. | não |
-| Acesso à LPAR de teste | necessário para capturar as referências (oráculo) da Fase 2. É o item mais burocrático: começar já. | sim |
-| Dados de teste | pedido formal de dados reais anonimizados; enquanto isso, casos sintéticos a partir do dicionário de dados. | não |
+| Opções de compilação | nenhuma CBL/PROCESS nos fontes; 21 programas têm aritmética decimal ou binária que depende de TRUNC/ARITH/NUMPROC. Coletar das listagens de compilação. | alta |
+| Fonte ausente: COCRDSEC | programa sem fonte (1 referência(s)) | alta |
+| Assembler | COBDATFT, MVSWAIT: lógica em Assembler, fora da extração de regras COBOL; documentar à parte. | normal |
+| DD ausente: CBIMPORT/STEP01 CARDOUT | CBIMPORT abre CARDOUT, que o JCL não declara (app/jcl/CBIMPORT.jcl:22) | normal |
+| Ordem dos jobs | 9 pares de jobs usam o mesmo dado sem ordem declarada no agendador; confirmar com a operação. | normal |
+| Jobs fora do agendador | 29 jobs sem agendamento nos fontes: confirmar se rodam sob demanda ou se o agendador exportado está incompleto. | normal |
+| Perguntas ao negócio | 300 perguntas abertas nas regras extraídas. | normal |
 
 ## Anexo: arquivos de apoio
 
@@ -1993,8 +1928,7 @@ Ordem por dependência (CALL e EXEC CICS LINK (XCTL é navegação e não cria d
 | `inventory.json` / `.csv` | cada arquivo do fonte: tipo, codificação, linhas, SHA-256 |
 | `facts.json` | definições e referências extraídas, com arquivo e linha |
 | `graph.json` / `graph.dot` | grafo de dependências (programas, jobs, transações, dados) |
-| `analysis.json` | faltantes, papéis, DDs, uso de dados, agendador, ondas, ilhas |
+| `analysis.json` | faltantes, papéis, DDs, uso de dados, agendador, ilhas |
 | `risk.json` / `.csv` | fatores de risco por programa, com pontos e local no fonte |
 | `datadict.json` / `.csv` | layouts com posição e tamanho; conferências com IDCAMS e DBD |
-| `rules/<PROGRAMA>/` | requisição, resposta da IA, verificação e documento de cada programa |
 | `report.json` | os dados deste relatório |

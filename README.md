@@ -121,22 +121,20 @@ e 3 segmentos IMS. Integrações com CICS, DB2, IMS DL/I e MQ.
 | 3 | 9 | 19 | 15 |
 
 Os 3 críticos (COACTUPC, COTRTLIC, COTRTUPC) concentram a revisão humana. Quatro arquivos são
-gravados por mais de um programa, e os programas que gravam neles precisam migrar juntos.
+gravados por mais de um programa.
 
 **Dados.** 90 layouts no dicionário, com 89 de 89 conferências contra IDCAMS e DBD sem divergência
-(2 com efeito de truncamento que a conversão precisa reproduzir). O catálogo VSAM confirma chaves e
-tamanhos.
+(2 com efeito de truncamento). O catálogo VSAM confirma chaves e tamanhos.
 
-**Plano.** Ondas de migração por dependência, com um piloto sugerido de 13 programas batch sem
-dependências e com regras já verificadas.
+**Perguntas ao negócio.** 300 perguntas abertas, cada uma ligada a um trecho do fonte: valores
+fixos sem explicação, possíveis defeitos (como uma soma que conta duas vezes a última transação) e
+dados sensíveis exibidos sem mascaramento.
 
-**Pendências para a Fase 2**, identificadas pelo próprio diagnóstico:
+**Lacunas de informação**, identificadas pelo próprio diagnóstico:
 
 - **Opções de compilação** (TRUNC, ARITH, NUMPROC): ausentes do fonte. Em 21 programas o
   resultado da aritmética decimal depende delas.
 - **Fonte ausente**: o programa COCRDSEC é referenciado, mas não veio no fonte.
-- **Ambiente de teste (LPAR)**: necessário para capturar as saídas de referência que vão provar a
-  equivalência da versão convertida.
 
 ## O futuro do projeto
 
